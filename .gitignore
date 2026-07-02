@@ -1,0 +1,33 @@
+# Node modules
+node_modules/
+package-lock.json
+yarn.lock
+
+# Build outputs
+*.exe
+*.o
+*.out
+dist/
+build/
+
+# VS Code
+.vscode/
+.vs/
+
+# IDEs
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
