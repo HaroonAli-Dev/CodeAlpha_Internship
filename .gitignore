@@ -31,3 +31,9 @@ npm-debug.log*
 # Environment
 .env
 .env.local
+
+# PDFs Files
+*.pdf
+
+# Certificates
+Certificates/
