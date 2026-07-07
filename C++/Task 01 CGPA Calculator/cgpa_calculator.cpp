@@ -8,25 +8,9 @@ using namespace std;
 // Structure to hold individual course information
 struct Course {
     string name;
-    string grade;
+    double grade;
     int credits;
 };
-
-// Function to convert letter grade to grade points (4.0 Scale)
-double getGradePoint(const string& grade) {
-    if (grade == "A+" || grade == "a+") return 4.0;
-    if (grade == "A"  || grade == "a")  return 4.0;
-    if (grade == "A-" || grade == "a-") return 3.7;
-    if (grade == "B+" || grade == "b+") return 3.3;
-    if (grade == "B"  || grade == "b")  return 3.0;
-    if (grade == "B-" || grade == "b-") return 2.7;
-    if (grade == "C+" || grade == "c+") return 2.3;
-    if (grade == "C"  || grade == "c")  return 2.0;
-    if (grade == "C-" || grade == "c-") return 1.7;
-    if (grade == "D"  || grade == "d")  return 1.0;
-    if (grade == "F"  || grade == "f")  return 0.0;
-    return -1.0; // Invalid grade
-}
 
 // Function to get the valid number of courses from the user
 int getNumberOfCourses() {
@@ -44,19 +28,20 @@ int getNumberOfCourses() {
 vector<Course> inputCourseDetails(int numCourses) {
     vector<Course> courses(numCourses);
     cout << "\n--- Enter details for each course ---\n";
-    cout << "Valid grades: A+, A, A-, B+, B, B-, C+, C, C-, D, F\n\n";
+    cout << "Enter grades as numbers on a 4.0 scale (e.g., 3.22, 3.5, 4.0)\n\n";
 
     for (int i = 0; i < numCourses; ++i) {
         courses[i].name = "Course " + to_string(i + 1);
         cout << courses[i].name << ":\n";
         
         while (true) {
-            cout << "  Grade: ";
-            cin >> courses[i].grade;
-            if (getGradePoint(courses[i].grade) >= 0.0) {
+            cout << "  Grade (0.0 - 4.0): ";
+            if (cin >> courses[i].grade && courses[i].grade >= 0.0 && courses[i].grade <= 4.0) {
                 break;
             } else {
-                cout << "  Invalid grade! Please enter a valid letter grade.\n";
+                cout << "  Invalid grade! Please enter a number between 0.0 and 4.0.\n";
+                cin.clear();
+                cin.ignore(10000, '\n');
             }
         }
 
@@ -79,7 +64,7 @@ vector<Course> inputCourseDetails(int numCourses) {
 double calculateTotalGradePoints(const vector<Course>& courses) {
     double total = 0.0;
     for (const auto& course : courses) {
-        total += getGradePoint(course.grade) * course.credits;
+        total += course.grade * course.credits;
     }
     return total;
 }
@@ -100,20 +85,50 @@ double calculateGPA(double totalGradePoints, int totalCredits) {
 }
 
 // Function to gather previous academic record information
-void getPreviousRecord(double& prevCGPA, int& prevCredits) {
-    cout << "--- Previous Academic Record ---\n";
-    cout << "Enter previous CGPA (enter 0 if this is your first semester): ";
-    while (!(cin >> prevCGPA) || prevCGPA < 0) {
-        cout << "Invalid CGPA. Try again: ";
+void getPreviousRecord(vector<pair<double, int>>& previousSemesters, double& totalPrevGradePoints, int& totalPrevCredits) {
+    cout << "\n--- Previous Academic Record ---\n";
+    int numPrevSemesters;
+    cout << "How many previous semesters? ";
+    while (!(cin >> numPrevSemesters) || numPrevSemesters < 0) {
+        cout << "Invalid input. Please enter a non-negative number: ";
         cin.clear();
         cin.ignore(10000, '\n');
     }
 
-    cout << "Enter previous total credits (enter 0 if this is your first semester): ";
-    while (!(cin >> prevCredits) || prevCredits < 0) {
-        cout << "Invalid credits. Try again: ";
-        cin.clear();
-        cin.ignore(10000, '\n');
+    totalPrevGradePoints = 0.0;
+    totalPrevCredits = 0;
+
+    for (int i = 0; i < numPrevSemesters; ++i) {
+        double semGPA;
+        int credits;
+
+        cout << "\nSemester " << (i + 1) << ":\n";
+        
+        while (true) {
+            cout << "  Previous GPA (0.0 - 4.0): ";
+            if (cin >> semGPA && semGPA >= 0.0 && semGPA <= 4.0) {
+                break;
+            } else {
+                cout << "  Invalid GPA! Please enter a number between 0.0 and 4.0.\n";
+                cin.clear();
+                cin.ignore(10000, '\n');
+            }
+        }
+
+        while (true) {
+            cout << "  Credit Hours: ";
+            if (cin >> credits && credits > 0) {
+                break;
+            } else {
+                cout << "  Invalid credit hours! Please enter a positive number.\n";
+                cin.clear();
+                cin.ignore(10000, '\n');
+            }
+        }
+
+        previousSemesters.push_back({semGPA, credits});
+        totalPrevGradePoints += semGPA * credits;
+        totalPrevCredits += credits;
     }
 }
 
@@ -123,11 +138,11 @@ void displayResults(const vector<Course>& courses, double semGPA, double overall
     cout << "            Final Results           \n";
     cout << "====================================\n";
     cout << "Individual Course Grades:\n";
+    cout << fixed << setprecision(2);
     for (const auto& course : courses) {
         cout << "  " << course.name << ": " << course.grade << " (" << course.credits << " credits)\n";
     }
 
-    cout << fixed << setprecision(2);
     cout << "\nSemester GPA: " << semGPA << "\n";
     cout << "Overall CGPA: " << overallCGPA << "\n";
     cout << "====================================\n";
@@ -147,14 +162,15 @@ int main() {
     int semCredits = calculateTotalCredits(currentSemesterCourses);
     double semGPA = calculateGPA(semGradePoints, semCredits);
 
-    // 3. Gather input for previous record
-    double prevCGPA;
-    int prevCredits;
-    getPreviousRecord(prevCGPA, prevCredits);
+    // 3. Gather input for previous semesters
+    vector<pair<double, int>> previousSemesters;
+    double totalPrevGradePoints;
+    int totalPrevCredits;
+    getPreviousRecord(previousSemesters, totalPrevGradePoints, totalPrevCredits);
 
     // 4. Calculate overall CGPA
-    int totalCredits = prevCredits + semCredits;
-    double totalGradePoints = (prevCGPA * prevCredits) + semGradePoints;
+    int totalCredits = totalPrevCredits + semCredits;
+    double totalGradePoints = totalPrevGradePoints + semGradePoints;
     double overallCGPA = calculateGPA(totalGradePoints, totalCredits);
 
     // 5. Display the final results
