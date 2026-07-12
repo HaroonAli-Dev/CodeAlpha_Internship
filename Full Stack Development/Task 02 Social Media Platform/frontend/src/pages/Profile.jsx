@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import api from '../api';
-import { Heart, MessageCircle } from 'lucide-react';
+import PostCard from '../components/PostCard';
 
 export default function Profile() {
     const { username } = useParams();
@@ -84,26 +84,7 @@ export default function Profile() {
                     <p style={{ textAlign: 'center', color: 'var(--text-muted)' }}>No posts yet.</p>
                 ) : (
                     profile.posts.map(post => (
-                        <div key={post.id} className="card">
-                            <div className="post-header">
-                                <img src={profile.avatar} alt={profile.username} className="avatar" />
-                                <div className="post-meta">
-                                    <h3>{profile.username}</h3>
-                                    <span>{new Date(post.created_at).toLocaleString()}</span>
-                                </div>
-                            </div>
-                            <div className="post-content">
-                                {post.content}
-                            </div>
-                            <div className="post-actions">
-                                <button className="action-btn">
-                                    <Heart size={18} /> {post.likes_count}
-                                </button>
-                                <button className="action-btn">
-                                    <MessageCircle size={18} /> {post.comments_count}
-                                </button>
-                            </div>
-                        </div>
+                        <PostCard key={post.id} post={{ ...post, username: profile.username, avatar: profile.avatar }} profileUser={profile} onRefresh={fetchProfile} token={currentUser ? localStorage.getItem('token') : null} />
                     ))
                 )}
             </div>

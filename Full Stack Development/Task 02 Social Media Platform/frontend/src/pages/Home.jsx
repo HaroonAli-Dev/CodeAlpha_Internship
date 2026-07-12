@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import api from '../api';
-import { Heart, MessageCircle } from 'lucide-react';
+import PostCard from '../components/PostCard';
 
 export default function Home() {
     const [posts, setPosts] = useState([]);
@@ -37,16 +36,6 @@ export default function Home() {
         }
     };
 
-    const handleLike = async (postId) => {
-        if (!token) return alert("Please login to like posts");
-        try {
-            await api.post(`/posts/${postId}/like`);
-            fetchPosts(); // refresh feed to update likes count
-        } catch (error) {
-            console.error("Error liking post", error);
-        }
-    };
-
     if (loading) return <div className="container" style={{textAlign: 'center'}}>Loading feed...</div>;
 
     return (
@@ -71,26 +60,7 @@ export default function Home() {
 
             <div className="feed">
                 {posts.map(post => (
-                    <div key={post.id} className="card">
-                        <div className="post-header">
-                            <img src={post.avatar} alt={post.username} className="avatar" />
-                            <div className="post-meta">
-                                <h3><Link to={`/profile/${post.username}`} style={{color: 'var(--text-main)', textDecoration: 'none'}}>{post.username}</Link></h3>
-                                <span>{new Date(post.created_at).toLocaleString()}</span>
-                            </div>
-                        </div>
-                        <div className="post-content">
-                            {post.content}
-                        </div>
-                        <div className="post-actions">
-                            <button className="action-btn" onClick={() => handleLike(post.id)}>
-                                <Heart size={18} /> {post.likes_count}
-                            </button>
-                            <button className="action-btn">
-                                <MessageCircle size={18} /> {post.comments_count}
-                            </button>
-                        </div>
-                    </div>
+                    <PostCard key={post.id} post={post} onRefresh={fetchPosts} token={token} />
                 ))}
             </div>
         </div>

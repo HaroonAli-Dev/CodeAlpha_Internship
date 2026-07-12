@@ -1,5 +1,7 @@
 # Task 04: Real-Time Communication App
 
+A full-stack real-time communication application that combines a Node.js/Express backend, SQLite persistence, JWT authentication, and a React + Vite frontend with live chat, rooms, direct messaging, and presence indicators.
+
 ## Overview
 This repository includes a complete real-time chat application with:
 - Node.js + Express backend

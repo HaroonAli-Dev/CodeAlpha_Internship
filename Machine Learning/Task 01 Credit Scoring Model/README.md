@@ -1,4 +1,5 @@
 # Task 1: Credit Scoring Model
+A credit scoring model is a machine learning or statistical system that assigns a credit score or risk level to a customer.
 
 ## Objective
 Predict an individual's creditworthiness using past financial data.

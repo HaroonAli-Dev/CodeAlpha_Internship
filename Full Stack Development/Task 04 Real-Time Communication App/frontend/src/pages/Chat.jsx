@@ -172,17 +172,13 @@ const ChatPage = () => {
 
     if (activeRoom) {
       socket.emit('sendRoomMessage', { roomId: activeRoom.id, content }, (response) => {
-        if (response?.status === 'ok') {
-          setMessages((prev) => [...prev, response.message]);
-        } else {
+        if (response?.status !== 'ok') {
           setInfo(response?.message || 'Unable to send message');
         }
       });
     } else if (activeDM) {
       socket.emit('sendDirectMessage', { recipientId: activeDM.id, content }, (response) => {
-        if (response?.status === 'ok') {
-          setDirectMessages((prev) => [...prev, response.message]);
-        } else {
+        if (response?.status !== 'ok') {
           setInfo(response?.message || 'Unable to send direct message');
         }
       });
